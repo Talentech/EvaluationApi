@@ -1,19 +1,3 @@
-<!--
-DRAFT – not for publishing yet.
-Based on "Talentech ID – Partner Integration Guide", version 2 (Erik, 16 Nov 2026).
-Before committing a public version:
-  - resolve every "TBC" note below
-  - remove this comment
-Open questions carried over from the draft:
-  1. acr_values: can partners pass tenantId (or other hints) through auth.talentech.io to skip tenant and login-method choice?
-  2. Claims: name of the tenant ID claim, and the full claim list in the ID token for partner apps.
-  3. Deep link: link format Talentech products (e.g. Webcruiter) use to send a user to a partner. Tenant ID and return URL?
-  4. Refresh tokens: is offline_access allowed for partner apps? Anything special in the client setup (cf. the invalid_grant issue with Talentech References)?
-  5. Testing: which tenant should partners use to test their test app against production?
-  6. Is the `userId` in docs/permissions.md the same GUID as the `sub` claim? If so, say so in "Checking report access".
-  7. Should this page be linked from README.md (e.g. under "Optional endpoints you can call" or a new section)?
--->
-
 # User login with Talentech ID
 
 Partners can let Talentech users sign in to the partner system with **Talentech ID**. Users don't need a separate
