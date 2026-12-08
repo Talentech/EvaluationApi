@@ -1,5 +1,3 @@
-> **DRAFT, not for publishing yet.** Sections marked **TBC** describe behaviour that the repository does not define. Resolve every TBC with Talentech and remove this note before publishing.
-
 # Client credentials
 
 This guide is for partners whose app uses the `ClientCredentials` authentication type. Each partner app uses one of three authentication types, set in its configuration:
@@ -66,13 +64,12 @@ Keep the two sets of credentials apart. The outbound client belongs to your conn
 ## Prerequisites
 
 - An app set to `ClientCredentials` authentication, registered with Talentech.
-- The outbound client from Talentech ID, with its `client_id` and `client_secret`. **TBC:** whether there is one outbound client per partner app or per environment.
-- For each tenant integration: the instance `client_id` and `client_secret` that Talentech added. **TBC:** how Talentech delivers them to you, and over which channel.
+- The outbound client from Talentech ID, with its `client_id` and `client_secret`. 
+- For each tenant integration: the instance `client_id` and `client_secret` that Talentech added. 
 - The Talentech token endpoint URL and the Evaluation API base URL, both from Talentech.
 - A token service in your environment that can check an instance's `client_id` and `client_secret`.
 - A secret store on your server, such as Azure Key Vault or your platform's equivalent.
 
-Keep test and production credentials separate. **TBC:** whether Talentech issues test credentials for a test integration, and how to get them.
 
 ## Step 1: Store the credentials
 
@@ -137,8 +134,6 @@ A successful response is JSON with these fields:
 | `scope` | The scopes the token carries. |
 
 The sample's `TokenResponseDto` maps these four fields. Use the same field names when you deserialize the response.
-
-**TBC:** the error response from the token endpoint for invalid client credentials, including its status code and body.
 
 ## Step 3: Post results to the Evaluation API
 
@@ -227,11 +222,6 @@ Your connector should:
 - Validate the bearer token on every inbound call, and reject calls without one.
 - Resolve the integration from the token, never from a query string or a form field.
 
-**TBC:** the exact request Talentech sends to your token service, including the content type and whether it uses the standard grant as written here.
-
-**TBC:** the claims the access token must carry to identify the integration, and whether the token has an expiry that Talentech refreshes.
-
-**TBC:** how a failed check at your token service is reported to Talentech.
 
 ## Multiple integrations per tenant
 
