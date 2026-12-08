@@ -39,7 +39,7 @@ Read the [README](../README.md) first. It covers the components, the invitation 
 
 There are two directions of traffic, and each uses different credentials.
 
-**Inbound: the Evaluation API calls your connector.** In `ClientCredentials` mode, the Evaluation API uses the instance credentials for the integration to request an access token from your token service. It then calls your connector with that token as a bearer token. Invitations, evaluation forms and health checks arrive this way.
+**Inbound: the Evaluation API calls your connector.** You generate an instance `client_id` and `client_secret` for each tenant integration and provide them to Talentech. The Evaluation API uses these credentials to request an access token from your token service, then calls your connector with that token as a bearer token. Invitations, evaluation forms and health checks arrive this way.
 
 **Outbound: your connector posts to the Evaluation API.** Your connector uses the outbound client to request an access token from the Talentech token endpoint, and sends it when posting to `POST {Evaluation API base URL}/v1/Results`.
 
@@ -56,7 +56,7 @@ sequenceDiagram
     Note over C,T: Outbound
     C->>T: POST grant_type=client_credentials with the outbound client
     T-->>C: access_token
-    C->>T: POST /v1/Results with Authorization: Bearer access_token
+    C->>E: POST /v1/Results with Authorization: Bearer access_token
 ```
 
 Keep the two sets of credentials apart. The outbound client belongs to your connector. The instance credentials are used by the Evaluation API, and your token service checks them.
@@ -65,7 +65,7 @@ Keep the two sets of credentials apart. The outbound client belongs to your conn
 
 - An app set to `ClientCredentials` authentication, registered with Talentech.
 - The outbound client from Talentech ID, with its `client_id` and `client_secret`. 
-- For each tenant integration: the instance `client_id` and `client_secret` that Talentech added. 
+- For each tenant integration: an instance `client_id` and `client_secret` that you generate and provide to Talentech to store in the EvAPI admin. 
 - The Talentech token endpoint URL and the Evaluation API base URL, both from Talentech.
 - A token service in your environment that can check an instance's `client_id` and `client_secret`.
 - A secret store on your server, such as Azure Key Vault or your platform's equivalent.
@@ -76,7 +76,7 @@ Keep the two sets of credentials apart. The outbound client belongs to your conn
 Store the outbound client and the instance credentials in your secret store, not in source code or a committed configuration file.
 
 - **Outbound client:** your connector loads it at runtime to get tokens for posting results.
-- **Instance credentials:** your token service loads them, keyed by `client_id`, to check the credentials the Evaluation API presents. Each integration has its own pair.
+- **Instance credentials:** you generate these for each tenant integration and provide them to Talentech. Your token service loads them, keyed by `client_id`, to check the credentials the Evaluation API presents.
 
 The sample connector in this repository reads one pair from `TokenServerConfig`, and uses it for outbound calls. Adapt it to read the outbound client from the store, and to keep the instance pairs separately.
 
@@ -128,9 +128,9 @@ A successful response is JSON with these fields:
 
 | Field | Meaning |
 |---|---|
-| `access_token` | The token to send to the Evaluation API. The sample connector expects a JWT with an `exp` claim. |
-| `token_type` | `Bearer`. |
-| `expires_in` | Lifetime in seconds from the time the token was issued. |
+| `access_token` | The token to send to the Evaluation API. Must be a JWT with an `exp` claim. Only this field is used by the Evaluation API. |
+| `token_type` | `Bearer`. Used by your connector only; ignored by the Evaluation API. |
+| `expires_in` | Lifetime in seconds from the time the token was issued. Used by your connector only; ignored by the Evaluation API. |
 | `scope` | The scopes the token carries. |
 
 The sample's `TokenResponseDto` maps these four fields. Use the same field names when you deserialize the response.
