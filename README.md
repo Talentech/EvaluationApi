@@ -30,12 +30,12 @@ The endpoints below must be implemented by a partner in order to integrate with 
 - Health check endpoint
 - Evaluations endpoint
   - [Custom field support](docs/custom-fields.md)
-- Authorization endpoints (See the OAuth section below)
+- Authorization endpoints (See the authentication section below)
 
 The relative URLs implemented by the partners can be found in [src/Config/Constants.cs](src/Config/Constants.cs). The invitations, health check and evaluations endpoints are relative to your ApiBaseUrl. The authorization endpoints are set in your app configuration (an auth server base URL and a path for each), so the paths in the sample are only an example.
 
-## Optional endpoints you can call
-- [Checking what a user may see](docs/permissions.md) - ask, per invitation, which permissions a given user holds in the ATS.
+## Optional: Permission endpoint
+- Use the [permission](docs/permissions.md) endpoint to check what permission a given user has to a specific invitation.
 
 ## Payload casing
 Every payload the Evaluation API sends you (invitations, evaluation forms requests and deauthorization requests) uses **PascalCase** property names (`InvitationId`, `EvaluationDetails`, `CandidateId`), as in [docs/payload-examples/invitation.json](docs/payload-examples/invitation.json). Missing values arrive as `null`. Some ATSes send empty strings instead. In Fixed token mode, `Auth` holds the same JSON your token endpoint returned (see [OAuth](#oauth)).
