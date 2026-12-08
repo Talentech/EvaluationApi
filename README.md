@@ -62,34 +62,12 @@ Our answers:
 
 For any other error, send the update again later (see [Retry policies](#retry-policies)).
 
-# OAuth
-The OAuth2.0 authorization_code grant is supported by the Evaluation API and is a mandatory requirement for partners who wish to integrate. 
+# Authentication
 
-The Api connector should implement the following endpoints in the API connector:
-- AuthorizationEndpoint 
-- TokenEndpoint
-- DeauthorizationEndpoint
+Each partner app uses one authentication type, set in its configuration: `FixedToken`, `RefreshToken` or `ClientCredentials`. `FixedToken` and `RefreshToken` both connect a customer with the OAuth 2.0 authorization code flow. With `ClientCredentials`, Talentech adds a `client_id` and `client_secret` manually when it sets up an integration for a tenant. See the guides below for the details.
 
-These will typically be simple proxy endpoints that route the request on to a backend OAuth service managed by the partner. 
-
-The workflow for granting the Evaluation API access to the PartnerApp's resources works as follows:
-
-- When an ATS customer subscribes to a partner integration, we will need to get their authorization details in order to access their data in the Partner's API on their behalf. 
-- This is done by redirecting an admin user from the customer to the Authorization endpoint (which is managed by the Partner), with `client_id`, `response_type=code`, `redirect_uri`, `state` and, when your app has scopes configured, `scope` in the query string.
-- At the authorization endpoint, the customer's user will authenticate themselves, as well as grant the Talentech app the required permissions.
-- Once done, the user must be redirected back to the EvaluationApi's redirect_uri, with the authorization `code` and the unchanged `state` as query string parameters.
-- When the user hits the Evaluation API's redirect_uri endpoint, an API call will be made to exchange the authorization code for a token.
-
-The {evaluation_api_redirect_uri} is a parameter that should be validated by the partner api. The URL is as follows:
-https://evaluation.talentech.io/Customers/OAuth/Callback
-
-We currently support the following token types: "Refresh token" and "Fixed token". 
-- Refresh tokens are tokens we will use to retrieve new access tokens from the partner if the existing access token is about to expire. Your token endpoint must return `access_token` and `refresh_token`, and the access token must be a JWT with an `exp` claim. We send it as `Authorization: Bearer <access_token>`, and `Auth` is `null`. Before the access token expires, we call your token endpoint with `grant_type=refresh_token`, `refresh_token`, `client_id` and `client_secret`. That response must also contain both `access_token` and `refresh_token` (the refresh token may be the same as before).
-- Fixed tokens are permanent tokens that will be stored and used as-is. An example of this would be an API key. We send the same JSON your token endpoint returned in the `Auth` property of every call we make to you, so that response must be valid JSON. No Authorization header is sent.
-
-When a customer disconnects the integration, we call your deauthorize endpoint. For a Fixed token app this is a JSON body with `TriggeredBy`, `Auth`, `ClientId` and `ClientSecret`. For a Refresh token app it is a form post with `token` (the refresh token) and `token_type_hint=refresh_token`, authenticated with HTTP Basic (`client_id:client_secret`). The response is not used.
-
-Please note that the samples in the repository currently implement the Fixed token mode.
+- [Client Credentials](docs/client-credentials.md)
+- [OAuth](docs/oauth.md)
 
 # Error handling
 An invitation counts as accepted when your API connector answers with any 2xx status, and the body of that answer is not read. For the evaluation forms call, the body of a 2xx answer must carry your forms (see [custom fields](docs/custom-fields.md#rules-for-the-response)).
@@ -118,10 +96,35 @@ When results are posted back to Talentech by the partner, the Evaluation API wil
 We may send the same invitation more than once, for example after a timeout. Use `InvitationId` to recognise an invitation you already have, and answer promptly.
 
 # Sequence diagrams
-Below is a description of the flows we support. The one we'll use for a given partner's app is governed by the token type (Fixed or Refresh token) configured for the app in question.
+This section shows the overall flow of evaluations, invitations and status updates. How the Evaluation API authenticates its calls to your connector depends on the authentication type of your partner app. See [Authentication](#authentication) and the [OAuth flows](docs/oauth.md#authorization-and-token-flows).
 
-![Sequence diagrams](docs/images/SequenceDiagrams.png)
-
+```mermaid
+sequenceDiagram
+    participant ATS
+    participant E as Evaluation API
+    participant C as API Connector
+    participant P as Partner
+    ATS->>E: Fetch evaluations for a given integration
+    E->>C: Forward the request
+    C->>P: Transform the request if required and forward it
+    P-->>C: List of available evaluations
+    C-->>E: Evaluation forms
+    E-->>ATS: Evaluations
+    ATS->>E: Send invitation for a candidate
+    E->>C: Forward the invitation
+    C->>P: Transform the data if required and forward it
+    P-->>C: Success, or a list of ErrorDtos
+    C-->>E: Response
+    E-->>ATS: Response
+    Note over P: Candidate performs an action
+    P->>E: StatusUpdateDto with Created status
+    E->>ATS: ATS updates its records
+    P->>E: StatusUpdateDto with InProgress status
+    E->>ATS: ATS updates its records
+    Note over P: Candidate completes their tasks
+    P->>E: StatusUpdateDto with Completed status
+    E->>ATS: ATS updates its records
+```
 
 # Language Support
 
