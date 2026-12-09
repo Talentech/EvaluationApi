@@ -38,11 +38,12 @@ sequenceDiagram
     participant C as API Connector
     participant A as Partner's auth service
     Note over Admin,A: Setting up an integration
-    Admin->>E: GET /authorization/authorize with response_type, client_id, redirect_uri, state and scope
-    E->>C: GET /authorization/authorize
-    C->>A: Redirect to the partner's authorization endpoint with state and redirect_uri
+    Admin->>E: Click Connect in the Evaluation API
+    E-->>Admin: Redirect to the partner's authorization endpoint with response_type, client_id, redirect_uri, state and scope
+    Admin->>A: Browser follows redirect
     A->>Admin: User authenticates and grants Talentech access
     A-->>E: Redirect back with the original state and a one-time code
+    Note over E,C: Token exchange
     E->>C: POST /authorization/token with grant_type=authorization_code, code and redirect_uri
     C->>A: POST to the partner's internal token endpoint
     A-->>C: TokenResponseDto

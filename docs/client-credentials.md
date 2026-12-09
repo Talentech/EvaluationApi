@@ -1,7 +1,6 @@
 # Client credentials
 
-This guide is for partners whose app uses the `ClientCredentials` authentication type. Each partner app uses one of three authentication types, set in its configuration:
-
+This guide is for partners whose app uses the `ClientCredentials` authentication type. Each partner app uses one of three authentication types, set in its configuration: `FixedToken`, `RefreshToken`, or `ClientCredentials`.
 
 For `FixedToken` and `RefreshToken`, see [OAuth](oauth.md). This guide covers `ClientCredentials`, and how a tenant can have several integrations of your app, each with its own credentials.
 
@@ -19,9 +18,7 @@ Read the [README](../README.md) first. It covers the components, the invitation 
 8. [Step 5: Handle errors](#step-5-handle-errors)
 9. [Inbound calls and your token service](#inbound-calls-and-your-token-service)
 10. [Multiple integrations per tenant](#multiple-integrations-per-tenant)
-11. [Security practices](#security-practices)
-12. [Troubleshooting](#troubleshooting)
-13. [Integration checklist](#integration-checklist)
+11. [Troubleshooting](#troubleshooting)
 
 ## Key terms
 
@@ -39,7 +36,7 @@ Read the [README](../README.md) first. It covers the components, the invitation 
 
 There are two directions of traffic, and each uses different credentials.
 
-**Inbound: the Evaluation API calls your connector.** You generate an instance `client_id` and `client_secret` for each tenant integration and provide them to Talentech. The Evaluation API uses these credentials to request an access token from your token service, then calls your connector with that token as a bearer token. Invitations, evaluation forms and health checks arrive this way.
+**Inbound: the Evaluation API calls your connector.** You generate an instance `client_id` and `client_secret` for each tenant integration and provide them to Talentech. The Evaluation API uses these credentials to request an access token from your token service, then calls your connector with that token as a bearer token. Invitations and evaluation forms arrive this way.
 
 **Outbound: your connector posts to the Evaluation API.** Your connector uses the outbound client to request an access token from the Talentech token endpoint, and sends it when posting to `POST {Evaluation API base URL}/v1/Results`.
 
@@ -151,7 +148,7 @@ curl -X POST "$EVALUATION_API_BASE_URL/v1/Results" \
   }'
 ```
 
-The full body rules are in [Posting results](../README.md#posting-results). In short: `InvitationId` and `Status` are required, `Score` is a string, and `ReportUrls` must never be `null`.
+The full body rules are in [Posting results](../README.md#posting-results). In short: `InvitationId` and `Status` are required, `Score` is a string, and `ReportUrls.EncryptedFields` must never be `null`.
 
 ## Step 4: Cache and refresh the token
 
@@ -212,9 +209,9 @@ In `ClientCredentials` mode, the Evaluation API does not send you a stored `Auth
 
 Your token service should:
 
-- Accept the `client_credentials` grant as a form-encoded `POST`, with the instance `client_id` and `client_secret`.
+- Accept the `client_credentials` grant as a form-encoded `POST`, with the instance `client_id` and `client_secret` in the form body. Include `scope` in the request if your app has scopes configured.
 - Check the pair against the instance credentials you hold, and reject unknown or wrong pairs.
-- Issue an access token for that integration only. The token should identify the integration, so your connector can tell which instance an inbound call belongs to.
+- Issue an access token for that integration only. The token must be a JWT with an `exp` claim. The token should identify the integration, so your connector can tell which instance an inbound call belongs to.
 - Return the token in the same JSON shape your connector expects, with `access_token`, `token_type` and `expires_in`.
 
 Your connector should:

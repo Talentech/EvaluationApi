@@ -38,7 +38,7 @@ The relative URLs implemented by the partners can be found in [src/Config/Consta
 - Use the [permission](docs/permissions.md) endpoint to check what permission a given user has to a specific invitation.
 
 ## Payload casing
-Every payload the Evaluation API sends you (invitations, evaluation forms requests and deauthorization requests) uses **PascalCase** property names (`InvitationId`, `EvaluationDetails`, `CandidateId`), as in [docs/payload-examples/invitation.json](docs/payload-examples/invitation.json). Missing values arrive as `null`. Some ATSes send empty strings instead. In Fixed token mode, `Auth` holds the same JSON your token endpoint returned (see [OAuth](#oauth)).
+Every payload the Evaluation API sends you (invitations, evaluation forms requests and deauthorization requests) uses **PascalCase** property names (`InvitationId`, `EvaluationDetails`, `CandidateId`), as in [docs/payload-examples/invitation.json](docs/payload-examples/invitation.json). Missing values arrive as `null`. Some ATSes send empty strings instead. In Fixed token mode, `Auth` holds the same JSON your token endpoint returned (see [OAuth](docs/oauth.md)).
 
 Our own endpoints accept either casing on what you send us, and enum values as the number or the name.
 
